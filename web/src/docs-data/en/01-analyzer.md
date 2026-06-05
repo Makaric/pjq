@@ -10,6 +10,16 @@ The Seismograph is the primary analysis tool on the PJQ platform. It allows you 
 
 Processing time depends on the volume of comments and the current load on the computing nodes. Usually, generating a verdict takes anywhere from a few seconds to a few minutes.
 
+## Measurement Modes
+
+Before running, you choose a **measurement mode** that trades speed and cost for stability. A verdict reads a *sample* of the comments, and a larger sample gives a more stable result — so the mode is your main lever over confidence.
+
+- **Scout** — a quick, rough read on a small sample, without QA escalation. One credit. Best for noisy content (entertainment, shorts) or a fast first look, where pinpoint accuracy isn't the goal.
+- **Standard** *(recommended)* — a balanced random sample with QA escalation enabled. One credit. The battle-tested default; the right choice for almost everything.
+- **Deep** — a large sample with QA, for the most stable reading. Two credits. Use it for divisive or high-stakes topics where you want the Mood-Net to hold steady on re-runs.
+
+**QA escalation** re-checks low-confidence labels against a second model, trimming misclassification. It is on in Standard and Deep, off in Scout. Each mode shows its sample size and credit cost up front, so there are no surprises on your balance.
+
 ## What You See on the Dashboard
 
 Once the analysis is complete, the Seismograph will display the verdict dashboard. The dashboard consists of three logical blocks:

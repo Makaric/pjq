@@ -1,6 +1,13 @@
-import { Terminal, BookOpen, Compass, Scale, ChevronRight } from "lucide-react";
+import { Terminal, BookOpen, Compass, Scale, ChevronRight, Github } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useI18n } from "../i18n";
 import { navigate, pathForTab } from "../router";
+
+// Соцсети/внешние ссылки в подвале. Добавление новой сети = одна строка тут
+// (label + href + иконка lucide). Рендерится рядом иконок в брендовой колонке.
+const SOCIALS: { label: string; href: string; Icon: LucideIcon }[] = [
+  { label: "GitHub", href: "https://github.com/Makaric/pjq", Icon: Github },
+];
 
 export default function Footer() {
   const { t } = useI18n();
@@ -70,6 +77,23 @@ export default function Footer() {
             <p className="text-[10px] font-mono uppercase tracking-widest text-zinc-600">
               {t("footer.brand.privacy_note")}
             </p>
+            {SOCIALS.length > 0 && (
+              <div className="flex items-center gap-2 pt-1">
+                {SOCIALS.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-emerald-300 hover:border-zinc-700 transition-colors"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Product column */}

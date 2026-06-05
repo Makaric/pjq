@@ -24,3 +24,15 @@ The core metric of PJQ is **Mood-Net**, calculated exclusively from the substant
 * **Formula:** `Mood-Net = (SUP - AGA) / (SUP + AGA + NEU)`
 * The index ranges from `-1.0` (absolute rejection) to `+1.0` (absolute agreement).
 * `THIN`, `OFF`, `SUS`, and `AGN` are completely excluded from this calculation. They are tracked as raw counters only. Including meaningless positivity (`THIN`) would artificially inflate the support score, corrupting the true signal.
+
+## Reading the numbers in practice
+
+A few rules of thumb make verdicts much easier to interpret correctly:
+
+1. **The baseline is negative — calibrate accordingly.** Comment sections lean critical by nature: people are far more likely to leave a comment to argue than to agree. Across a broad sweep of videos, the typical Mood-Net sits *below zero*. So a Mood-Net near `0.0` is not "lukewarm" — it already means the content was received unusually well. Don't read mild negativity as failure; read it against this baseline.
+
+2. **Read Controversy together with Mood — not instead of it.** They answer different questions. Mood is *direction* (agree vs. disagree); Controversy is the *size of the split*. High Controversy with a near-zero Mood is the signature of a genuinely divided audience — two camps of similar size — not a calm one. A low Mood with low Controversy means broad, quiet disagreement.
+
+3. **High Parasitic Load means "read with caution".** When a large share of the comments is noise (common on entertainment, shorts, and viral clips), the opinion pool that feeds Mood and Controversy is thin. The percentages are still computed honestly from the substantive comments, but they rest on a smaller base — treat them as indicative, not precise.
+
+4. **A single verdict has sampling variance.** A verdict measures a *sample* of the comments, not all of them. Re-running the same video can shift the Mood-Net somewhat, especially on smaller samples or as new comments arrive. For divisive or high-stakes topics where you need a stable reading, run the analysis in **Deep** mode — a larger sample tightens the result. The measurement modes (Scout / Standard / Deep) let you trade speed and cost for stability; see the Analyzer section.

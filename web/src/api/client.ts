@@ -9,6 +9,7 @@ import {
   ApiError,
   BackendActiveClassify,
   BackendClassifyJob,
+  ClassifyMode,
   BackendClassifyResponse,
   BackendDashboard,
   BackendFeaturedItem,
@@ -154,8 +155,8 @@ export const getUsage = (apiKey: string, since?: string) =>
 
 // Ф9 — async: POST /classify ставит job в очередь и сразу возвращает {job_id,
 // status, position, ...}. UI дальше polls /classify/status/{id}.
-export const classifyVideo = (apiKey: string, url: string, qa = true) =>
-  call<BackendClassifyJob>("/classify", { apiKey, method: "POST", body: { url, qa } });
+export const classifyVideo = (apiKey: string, url: string, mode: ClassifyMode = "standard") =>
+  call<BackendClassifyJob>("/classify", { apiKey, method: "POST", body: { url, mode } });
 
 export const getClassifyStatus = (apiKey: string, jobId: number) =>
   call<BackendClassifyJob>(`/classify/status/${jobId}`, { apiKey });

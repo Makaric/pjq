@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Radio, Sparkles } from "lucide-react";
+import { AlertTriangle, FlaskConical, Loader2, Radio, Sparkles, Target, Zap } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useI18n } from "../i18n";
 import {
@@ -9,7 +9,7 @@ import {
   getVideoDashboard,
 } from "../api/client";
 import { mapDashboard } from "../api/mappers";
-import { ApiError, BackendActiveClassify, BackendClassifyJob } from "../api/types";
+import { ApiError, BackendActiveClassify, BackendClassifyJob, ClassifyMode } from "../api/types";
 import { AnalysisResult } from "../types";
 import { useClassifyJobStatus } from "../hooks/useClassifyJobStatus";
 import ClassifyProgress from "./ClassifyProgress";
@@ -52,11 +52,19 @@ const ACTIVE_POLL_INTERVAL_MS = 30_000;
 const jobStorageKey = (userId: number | undefined) =>
   userId ? `pjq.classify.job.${userId}` : null;
 
+// Режимы замера — порядок = порядок в меню (дёшево -> дорого). Параметры
+// (размер выборки / QA / стоимость) — на бэке (src/pjq/modes.py); тут только UI.
+const MODE_META: { code: ClassifyMode; Icon: typeof Zap }[] = [
+  { code: "scout", Icon: Zap },
+  { code: "standard", Icon: Target },
+  { code: "deep", Icon: FlaskConical },
+];
+
 export default function LiveClassifyPanel({ onClassified }: Props) {
   const { apiKey, status, user, refresh } = useAuth();
   const { t } = useI18n();
   const [url, setUrl] = useState("");
-  const [qa, setQa] = useState(true);
+  const [mode, setMode] = useState<ClassifyMode>("standard");
   const [state, setState] = useState<State>({ kind: "idle" });
   const [active, setActive] = useState<BackendActiveClassify[]>([]);
 
@@ -202,7 +210,7 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
     if (!url.trim()) return;
     setState({ kind: "submitting" });
     try {
-      const resp = await classifyVideo(apiKey, url.trim(), qa);
+      const resp = await classifyVideo(apiKey, url.trim(), mode);
       handledTerminalRef.current = null;
       sawActiveRef.current = resp.job_id;
       liveSubmitRef.current = resp.job_id;
@@ -283,35 +291,67 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
           />
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={qa}
-              onChange={(e) => setQa(e.target.checked)}
-              disabled={isGuest || isBusy || isDisabled503}
-              className="h-3.5 w-3.5 rounded text-emerald-500 border-zinc-700 bg-zinc-900 cursor-pointer disabled:opacity-50"
-            />
-            <span>{t("classify.qa")}</span>
+        <div className="space-y-2">
+          <label className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider block">
+            {t("classify.mode.label")}
           </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {MODE_META.map(({ code, Icon }) => {
+              const selected = mode === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setMode(code)}
+                  disabled={isGuest || isBusy || isDisabled503}
+                  aria-pressed={selected}
+                  className={`relative text-left rounded border p-3 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    selected
+                      ? "border-emerald-500/60 bg-emerald-500/10"
+                      : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700"
+                  }`}
+                >
+                  {code === "standard" && (
+                    <span className="absolute top-1.5 right-1.5 text-[8px] font-mono uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1 py-0.5 rounded leading-none">
+                      {t("classify.mode.recommended")}
+                    </span>
+                  )}
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <Icon className={`h-3.5 w-3.5 ${selected ? "text-emerald-400" : "text-zinc-500"}`} />
+                    <span className={`text-[11px] font-mono font-bold uppercase tracking-wider ${selected ? "text-emerald-200" : "text-zinc-300"}`}>
+                      {t(`classify.mode.${code}.name`)}
+                    </span>
+                  </div>
+                  <p className="text-[10px] font-mono text-zinc-500 leading-snug">
+                    {t(`classify.mode.${code}.desc`)}
+                  </p>
+                  <p className="text-[10px] font-mono text-emerald-400/70 mt-1">
+                    {t(`classify.mode.${code}.meta`)}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="submit"
-            disabled={isGuest || isBusy || isDisabled503 || !url.trim()}
-            className="px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 rounded font-mono text-[11px] uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
-          >
-            {isBusy ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                {state.kind === "submitting" ? t("classify.pipeline") : t("classify.progress.running")}
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5" />
-                {t("classify.run")}
-              </>
-            )}
-          </button>
+          <div className="flex justify-end pt-1">
+            <button
+              type="submit"
+              disabled={isGuest || isBusy || isDisabled503 || !url.trim()}
+              className="px-4 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 rounded font-mono text-[11px] uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {isBusy ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  {state.kind === "submitting" ? t("classify.pipeline") : t("classify.progress.running")}
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t("classify.run")}
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </form>
 

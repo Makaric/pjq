@@ -223,9 +223,13 @@ export interface BackendClassifyResponse {
 // каждые 2-3s пока не terminal (done/failed/cancelled).
 export type ClassifyJobStatus = "queued" | "running" | "done" | "failed" | "cancelled";
 
+// Режим замера (см. backend src/pjq/modes.py): размер выборки + QA + стоимость.
+export type ClassifyMode = "scout" | "standard" | "deep";
+
 export interface BackendClassifyJob {
   job_id: number;
   status: ClassifyJobStatus;
+  mode?: ClassifyMode | null;       // режим замера, echo бэка
   position: number;                 // 1-based позиция в очереди (0 если не queued)
   progress_stage: string | null;    // extract | classify | parasite | save
   progress_pct: number;             // 0..100
