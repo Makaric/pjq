@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+/* Многоязычные шрифты. Деванагари (хинди) добавлен ПОСЛЕДНИМ fallback'ом в оба
+   семейства: латиница/кириллица берут системный шрифт (как раньше), а символы
+   деванагари, которых в нём нет, браузер добирает из Noto Sans Devanagari —
+   per-glyph fallback, woff2 качается лениво только когда на странице есть хинди.
+   Стек = дефолт Tailwind v4 + Noto Sans Devanagari в хвосте. */
+@theme {
+  --font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Noto Sans Devanagari";
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace, "Noto Sans Devanagari";
+}
+
+/* Деванагари выше базовой линии несёт надстрочные знаки (matras) — при тесном
+   межстрочнике они режутся. Чуть поднимаем line-height на странице хинди как
+   страховку; на латинице/кириллице не влияет (другой language-scope). */
+html[lang="hi"] body {
+  line-height: 1.6;
+}
+
+/* Warm Light theme. Solarized-inspired base3 (#fdf6e3) cream tones for
+   surfaces, smoky warm dark for text. Emerald, amber, rose, teal accents
+   are dimmed 2-3 steps so they remain readable on light bg without
+   blowing out. Toggle via data-theme=warm on the root element. */
+
+[data-theme="warm"] {
+  /* text-white / bg-white / ring-white = warm dark, чтобы хардкод white
+     не выпадал из палитры. Сейсмограф-pointer и selected-ring матрицы
+     станут тёмными на светлом фоне (как раз то что нужно). */
+  --color-white: #232017;
+
+  --color-zinc-50:  #fdf6e3;
+  --color-zinc-100: #232017;
+  --color-zinc-200: #322d23;
+  --color-zinc-300: #423c2e;
+  --color-zinc-350: #4a4434;
+  --color-zinc-400: #5a523d;
+  --color-zinc-500: #75694f;
+  --color-zinc-600: #93876a;
+  --color-zinc-650: #b5a87f;
+  --color-zinc-700: #cebd87;
+  --color-zinc-800: #e7dcb5;
+  --color-zinc-850: #efe5c2;
+  --color-zinc-900: #f4ecd2;
+  --color-zinc-950: #fdf6e3;
+
+  --color-emerald-200: #34d399;
+  --color-emerald-300: #059669;
+  --color-emerald-400: #047857;
+  --color-emerald-500: #047857;
+  --color-emerald-600: #065f46;
+  --color-emerald-700: #064e3b;
+  --color-emerald-800: #064e3b;
+  --color-emerald-900: #e8d8a6;
+  --color-emerald-950: #efe5c2;
+
+  --color-amber-200: #fbbf24;
+  --color-amber-300: #d97706;
+  --color-amber-400: #b45309;
+  --color-amber-500: #b45309;
+  --color-amber-700: #92400e;
+  --color-amber-800: #78350f;
+  --color-amber-900: #e8dab0;
+  --color-amber-950: #efe5c2;
+
+  --color-rose-200: #fb7185;
+  --color-rose-300: #e11d48;
+  --color-rose-400: #be123c;
+  --color-rose-500: #be123c;
+  --color-rose-800: #9f1239;
+  --color-rose-900: #e8d4b8;
+  --color-rose-950: #efe5c2;
+
+  --color-teal-300: #0d9488;
+  --color-teal-400: #0f766e;
+  --color-teal-500: #0f766e;
+
+  --color-purple-400: #7e22ce;
+  --color-purple-700: #6b21a8;
+  --color-blue-400:   #1d4ed8;
+  --color-blue-600:   #1e40af;
+  --color-indigo-650: #3730a3;
+
+  --color-yellow-500: #b45309;
+  --color-yellow-600: #92400e;
+
+  color-scheme: light;
+}
+
+html, body {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+/* DocsView markdown body styling. Manual (no typography plugin). */
+.docs-article {
+  color: var(--color-zinc-200);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.docs-article h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-white);
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+}
+.docs-article h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-white);
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-zinc-800);
+}
+.docs-article h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-zinc-100);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+.docs-article h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-zinc-200);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.docs-article p {
+  margin-bottom: 1rem;
+}
+.docs-article strong {
+  color: var(--color-white);
+  font-weight: 600;
+}
+.docs-article em {
+  color: var(--color-zinc-300);
+  font-style: italic;
+}
+.docs-article ul, .docs-article ol {
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+}
+.docs-article ul {
+  list-style-type: disc;
+}
+.docs-article ol {
+  list-style-type: decimal;
+}
+.docs-article li {
+  margin-bottom: 0.35rem;
+}
+.docs-article li::marker {
+  color: var(--color-emerald-500);
+}
+.docs-article code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background: var(--color-zinc-900);
+  color: var(--color-emerald-200);
+  border: 1px solid var(--color-zinc-800);
+}
+.docs-article pre {
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 8px;
+  background: var(--color-zinc-900);
+  border: 1px solid var(--color-zinc-800);
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.docs-article pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--color-zinc-200);
+}
+.docs-article blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--color-emerald-500);
+  background: var(--color-zinc-900);
+  color: var(--color-zinc-300);
+  font-style: italic;
+  border-radius: 0 6px 6px 0;
+}
+.docs-article hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--color-zinc-800);
+}
+.docs-article table {
+  width: 100%;
+  margin: 1.25rem 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.docs-article th, .docs-article td {
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-zinc-800);
+}
+.docs-article th {
+  font-weight: 600;
+  color: var(--color-white);
+  background: var(--color-zinc-900);
+  border-bottom: 2px solid var(--color-zinc-700);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.docs-article tr:hover td {
+  background: var(--color-zinc-900);
+}
+.docs-article img {
+  max-width: 100%;
+  border-radius: 8px;
+  margin: 1.25rem 0;
+}
+
+/* Responsive heading sizes for narrow viewports */
+@media (max-width: 640px) {
+  .docs-article h1 { font-size: 1.65rem; }
+  .docs-article h2 { font-size: 1.3rem; }
+  .docs-article h3 { font-size: 1.1rem; }
+  .docs-article { font-size: 0.92rem; }
+}

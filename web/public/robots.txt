@@ -1,0 +1,15 @@
+# PJQ robots.txt
+# No fluff, just rules.
+
+User-agent: *
+Allow: /
+
+# Блокируем API, чтобы боты не триггерили лимиты и ошибки
+Disallow: /api/
+Disallow: /mcp/
+
+# Приватные зоны
+Disallow: /cabinet/
+
+# Указываем путь к динамическому sitemap
+Sitemap: https://pjq.life/sitemap.xml

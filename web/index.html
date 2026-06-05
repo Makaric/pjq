@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="dark light" />
+
+    <!-- Default SEO. Dynamically overridden by src/seo/Seo.tsx per active tab + lang. -->
+    <title>PJQ | Public Judgment Quotient — Media Reception Observability</title>
+    <meta name="description" content="Analyze audience reception of public videos. PJQ classifies comments into 7 stances, measures Mood-Net, and detects parasitic spam automatically." />
+    <meta name="keywords" content="PJQ, public opinion, stance detection, youtube comments, audience analysis, media reception, sentiment analysis alternative" />
+    <meta name="author" content="PJQ" />
+
+    <link rel="canonical" href="https://pjq.life/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PJQ" />
+    <meta property="og:url" content="https://pjq.life/" />
+    <meta property="og:title" content="PJQ | Public Judgment Quotient — Media Reception Observability" />
+    <meta property="og:description" content="Analyze audience reception of public videos. PJQ classifies comments into 7 stances, measures Mood-Net, and detects parasitic spam automatically." />
+    <meta property="og:image" content="https://pjq.life/og-image.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PJQ | Public Judgment Quotient — Media Reception Observability" />
+    <meta name="twitter:description" content="Analyze audience reception of public videos. PJQ classifies comments into 7 stances, measures Mood-Net, and detects parasitic spam automatically." />
+    <meta name="twitter:image" content="https://pjq.life/og-image.png" />
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="mask-icon" href="/favicon-mono.svg" color="#34d399" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- JSON-LD: SoftwareApplication (base, on all routes except /v/<id>) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "PJQ (Public Judgment Quotient)",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Public media reception observability platform. Analyzes comments using a 7-stance rubric and computes Mood-Net, controversy, and parasitic-noise indexes. Privacy-by-default: raw comments are discarded after aggregation.",
+      "url": "https://pjq.life",
+      "inLanguage": ["en", "ru"]
+    }
+    </script>
+  </head>
+  <body class="bg-zinc-950">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
