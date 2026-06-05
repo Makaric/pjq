@@ -33,6 +33,22 @@ function intentRealId(i: BackendIntent): number {
   return (i.intent_id ?? i.id ?? 0) as number;
 }
 
+// Phantom требует единый метод signAndSendTransaction (он сам сабмитит tx сразу
+// после подписи): раздельный signTransaction + sendRawTransaction у них
+// deprecated и вешает предупреждение в кошельке.
+// https://docs.phantom.com/solana/sending-a-transaction#signing-and-sending-a-transaction
+// Поэтому если инжектнут Phantom — шлём через него напрямую; для остальных
+// кошельков остаётся wallet-adapter sendTransaction (мультикошелёк не ломаем).
+type PhantomProvider = {
+  isPhantom?: boolean;
+  signAndSendTransaction: (tx: Transaction) => Promise<{ signature: string }>;
+};
+function getPhantomProvider(): PhantomProvider | null {
+  if (typeof window === "undefined") return null;
+  const p = (window as unknown as { phantom?: { solana?: PhantomProvider } }).phantom?.solana;
+  return p?.isPhantom ? p : null;
+}
+
 interface Props {
   intent: BackendIntent;
   apiKey: string;
@@ -97,7 +113,12 @@ export default function SolanaPayButton({ intent, apiKey, onPaid, t }: Props) {
       const { blockhash } = await connection.getLatestBlockhash("finalized");
       tx.recentBlockhash = blockhash;
 
-      const sig = await sendTransaction(tx, connection);
+      // Phantom → его signAndSendTransaction (без предупреждения); прочие кошельки
+      // → wallet-adapter sendTransaction. Оба возвращают base58-сигнатуру.
+      const phantom = getPhantomProvider();
+      const sig = phantom
+        ? (await phantom.signAndSendTransaction(tx)).signature
+        : await sendTransaction(tx, connection);
 
       // 2. Дождаться финализации поллингом getSignatureStatuses (HTTP через наш
       //    прокси; без WS-подписок, которые прокси не обслуживает). ~60с.
