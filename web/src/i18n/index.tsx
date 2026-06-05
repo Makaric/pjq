@@ -708,6 +708,15 @@ const DICT: Record<string, Entry> = {
     en: "Consensus indicator. Calculated strictly on argued opinions, dropping spammers and empty likes.",
     ru: "Показатель консенсуса. Рассчитан строго по аргументированным мнениям, отбрасывая спамеров и пустые лайки.",
   },
+  "analyzer.lowsignal.title":   { en: "Low signal.",                 ru: "Низкий сигнал." },
+  "analyzer.lowsignal.body":    {
+    en: "of the comments is noise (off-topic, fan praise, bots, agenda) — the opinion read rests on a thin base; treat it as indicative, not precise.",
+    ru: "комментов — шум (оффтоп, фан-восторг, боты, повестка) — чтение мнения опирается на тонкую базу; трактуй как ориентир, не как точность.",
+  },
+  "analyzer.mood.ci.hint":      {
+    en: "95% confidence interval from sampling error. A larger sample (Deep mode) narrows it.",
+    ru: "95% доверительный интервал из ошибки выборки. Больший сэмпл (Глубокий режим) сужает его.",
+  },
   "analyzer.mood.pulse":        { en: "Resonance pulse (Pulse Wave)", ru: "Резонансная волна (Pulse Wave)" },
   "analyzer.mood.t.reject":     { en: "REJECT (-1.0)",              ru: "ОТКАЗ (-1.0)" },
   "analyzer.mood.t.critic":     { en: "CRITIC (-0.2)",              ru: "КРИТИКА (-0.2)" },

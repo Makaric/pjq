@@ -7,8 +7,10 @@ import {
   Zap,
   Globe,
   FlaskConical,
+  AlertTriangle,
 } from "lucide-react";
 import { AnalysisResult, DomainCode } from "../types";
+import { moodNetCI } from "../api/mappers";
 import { DOMAINS, COMMENT_PRESETS } from "../data";
 import { useI18n } from "../i18n";
 import LiveClassifyPanel from "./LiveClassifyPanel";
@@ -109,6 +111,12 @@ export default function AnalyzerView({
       sourceTier,
       sampleSize,
       moodNet,
+      moodCI: moodNetCI(
+        categories.SUP?.percentage ?? 0,
+        categories.AGA?.percentage ?? 0,
+        categories.NEU?.percentage ?? 0,
+        sampleSize,
+      ),
       opinionPoolSize,
       signalNoiseRatio,
       inorganicRatio,
@@ -446,6 +454,18 @@ export default function AnalyzerView({
               </div>
             </div>
 
+            {/* Low-signal warning — когда шум (THIN+OFF+SUS+AGN) забивает пул мнений,
+                opinion-метрики опираются на тонкую базу. Порог: >50% шума. */}
+            {(1 - activeAnalysis.signalNoiseRatio) > 0.5 && (
+              <div className="bg-amber-950/30 border border-amber-900/40 rounded-xl p-3 flex items-start gap-2 text-[11px] font-mono text-amber-300 leading-relaxed">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-[1px]" />
+                <span>
+                  <span className="font-bold uppercase tracking-wider">{t("analyzer.lowsignal.title")}</span>{" "}
+                  {Math.round((1 - activeAnalysis.signalNoiseRatio) * 100)}% {t("analyzer.lowsignal.body")}
+                </span>
+              </div>
+            )}
+
             {/* Seismograph Index */}
             <div className="bg-zinc-950 border border-zinc-900 rounded-xl p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
               <div className="md:col-span-5 text-center flex flex-col items-center justify-center space-y-3">
@@ -455,6 +475,14 @@ export default function AnalyzerView({
                     <span className={`text-4xl sm:text-5xl font-mono font-black ${activeAnalysis.moodNet < 0 ? "text-rose-400" : "text-emerald-400"}`}>
                       {activeAnalysis.moodNet < 0 ? "" : "+"}{activeAnalysis.moodNet.toFixed(2)}
                     </span>
+                    {(activeAnalysis.moodCI ?? 0) > 0 && (
+                      <span
+                        className="text-sm font-mono text-zinc-500"
+                        title={t("analyzer.mood.ci.hint")}
+                      >
+                        ±{(activeAnalysis.moodCI ?? 0).toFixed(2)}
+                      </span>
+                    )}
                   </div>
                 </div>
 

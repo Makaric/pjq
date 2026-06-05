@@ -34,6 +34,7 @@ export interface AnalysisResult {
   sourceTier: SourceTier;
   sampleSize: number;
   moodNet: number;
+  moodCI?: number;       // 95% доверительный интервал mood (±), из ошибки выборки
   opinionPoolSize: number;
   signalNoiseRatio: number;
   inorganicRatio: number;

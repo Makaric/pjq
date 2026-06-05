@@ -28,6 +28,23 @@ const CATEGORY_LABELS_RU: Record<string, string> = {
 
 const CATEGORY_ORDER = ["SUP", "AGA", "NEU", "THIN", "OFF", "SUS", "AGN"] as const;
 
+// 95% доверительный интервал mood_net из ошибки выборки. mood = ps - pa, где
+// ps/pa — доли SUP/AGA внутри opinion-пула (SUP+AGA+NEU). Для мультиномиального
+// сэмпла Var(ps - pa) = [ps(1-ps) + pa(1-pa) + 2·ps·pa] / n_op. Возвращаем ±1.96·SE.
+// Классификатор детерминирован, поэтому весь разброс повторных прогонов = эта
+// ошибка выборки; больше n_op -> уже интервал.
+export function moodNetCI(
+  pctSup: number, pctAga: number, pctNeu: number, nSampled: number,
+): number {
+  const base = pctSup + pctAga + pctNeu;
+  const nOp = Math.round((base / 100) * nSampled);
+  if (nOp <= 0 || base <= 0) return 0;
+  const ps = pctSup / base;
+  const pa = pctAga / base;
+  const variance = (ps * (1 - ps) + pa * (1 - pa) + 2 * ps * pa) / nOp;
+  return Math.min(1, 1.96 * Math.sqrt(variance));
+}
+
 interface PctSource {
   pct_sup?: number | null;
   pct_aga?: number | null;
@@ -106,6 +123,7 @@ export function mapVideoListRow(row: BackendVideoListRow): AnalysisResult {
     sourceTier: row.source_tier,
     sampleSize,
     moodNet: row.mood_net ?? 0,
+    moodCI: moodNetCI(row.pct_sup ?? 0, row.pct_aga ?? 0, row.pct_neu ?? 0, sampleSize),
     opinionPoolSize,
     signalNoiseRatio: sampleSize > 0 ? opinionPoolSize / sampleSize : 0,
     inorganicRatio: ((row.pct_sus ?? 0) + (row.pct_agn ?? 0)) / 100,
@@ -133,6 +151,9 @@ export function mapDashboard(d: BackendDashboard): AnalysisResult {
     sourceTier: v.source_tier,
     sampleSize,
     moodNet: verdict?.mood_net ?? 0,
+    moodCI: verdict
+      ? moodNetCI(verdict.pct_sup ?? 0, verdict.pct_aga ?? 0, verdict.pct_neu ?? 0, sampleSize)
+      : 0,
     opinionPoolSize,
     signalNoiseRatio: sampleSize > 0 ? opinionPoolSize / sampleSize : 0,
     inorganicRatio: verdict
@@ -166,6 +187,7 @@ export function mapFeaturedItem(f: BackendFeaturedItem): AnalysisResult {
     sourceTier: f.source_tier,
     sampleSize,
     moodNet: f.mood_net ?? 0,
+    moodCI: moodNetCI(f.pct_sup ?? 0, f.pct_aga ?? 0, f.pct_neu ?? 0, sampleSize),
     opinionPoolSize,
     signalNoiseRatio: sampleSize > 0 ? opinionPoolSize / sampleSize : 0,
     inorganicRatio: ((f.pct_sus ?? 0) + (f.pct_agn ?? 0)) / 100,
