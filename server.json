@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "life.pjq/pjq",
+  "title": "PJQ — Public Judgment Quotient",
+  "description": "Observatory of public media reception: classify YouTube comments for mood, support and controversy.",
+  "version": "1.0.0",
+  "websiteUrl": "https://pjq.life",
+  "repository": {
+    "url": "https://github.com/Makaric/pjq",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://pjq.life/mcp/",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer API key. Create a free key at https://pjq.life (Cabinet -> API key), then send: Authorization: Bearer pjq_xxx",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
