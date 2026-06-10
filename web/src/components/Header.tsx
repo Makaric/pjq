@@ -9,9 +9,10 @@ interface HeaderProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   historyCount: number;
+  verdictsTotal: number | null;
 }
 
-export default function Header({ activeTab, setActiveTab, historyCount }: HeaderProps) {
+export default function Header({ activeTab, setActiveTab, historyCount, verdictsTotal }: HeaderProps) {
   const { t } = useI18n();
   const { theme, toggle: toggleTheme } = useTheme();
   const [time, setTime] = useState("");
@@ -104,7 +105,7 @@ export default function Header({ activeTab, setActiveTab, historyCount }: Header
           <span className="hidden md:inline text-zinc-600">|</span>
           <div className="hidden md:flex items-center gap-1.5">
             <Database className="h-3 w-3 text-zinc-500" />
-            <span>ACCUMULATED SAMPLES: 3,420 VERDICTS</span>
+            <span>ACCUMULATED VERDICTS: {verdictsTotal == null ? "—" : verdictsTotal.toLocaleString("en-US")}</span>
           </div>
         </div>
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">

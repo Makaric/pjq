@@ -11,6 +11,8 @@ export interface TopVideo {
   channel: string;
   views: number;
   thumbnail: string;
+  id?: string;                        // YouTube video id (есть в реальных данных)
+  deltaPerHour?: number;              // Δпросмотров/час (только в risingVideos)
 }
 
 export interface TrendPoint {
@@ -18,6 +20,7 @@ export interface TrendPoint {
   ts?: string;                        // ISO начала бакета (UTC) — для локализации оси
   values: Record<string, number>;     // categoryName -> value
   topVideos: TopVideo[];              // top-5 hot videos в этом бакете
+  risingVideos?: TopVideo[];          // «на подъёме» — top по Δviews/час
 }
 
 export interface TrendSeries {

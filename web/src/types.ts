@@ -1,3 +1,5 @@
+import type { ClassifyMode } from "./api/types";
+
 export interface CategoryDetail {
   count: number;
   percentage: number;
@@ -45,6 +47,14 @@ export interface AnalysisResult {
     [key: string]: string[];
   };
   analyzedAt: string;
+  mode?: ClassifyMode;   // режим замера (scout/standard/deep); пусто для featured/demo
+}
+
+// Идентичность записи в архиве = пара (видео, режим). id остаётся чистым
+// external_id (его ждут экран вердикта и dashboard API), а режим различает
+// standard- и deep-замер одного видео — иначе они схлопываются в одну строку.
+export function analysisKey(item: Pick<AnalysisResult, "id" | "mode">): string {
+  return item.mode ? `${item.id}__${item.mode}` : item.id;
 }
 
 export interface DomainMeta {

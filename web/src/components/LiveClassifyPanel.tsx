@@ -1,10 +1,11 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, FlaskConical, Loader2, Radio, Sparkles, Target, Zap } from "lucide-react";
+import { AlertTriangle, Database, FlaskConical, Loader2, Radio, RefreshCw, Sparkles, Target, Zap } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { useI18n } from "../i18n";
 import {
   cancelClassifyJob,
   classifyVideo,
+  getCachedVerdict,
   getMyActiveClassifies,
   getVideoDashboard,
 } from "../api/client";
@@ -23,6 +24,8 @@ type State =
   | { kind: "submitting" }
   | { kind: "tracking" }
   | { kind: "ok"; msg: string }
+  | { kind: "cached"; snapshotAt: string | null; mode: ClassifyMode | null; verdictId: number | null }
+  | { kind: "uncached"; mode: ClassifyMode }
   | { kind: "disabled"; msg: string }
   | { kind: "error"; msg: string };
 
@@ -82,6 +85,11 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
   const handledTerminalRef = useRef<number | null>(null);
   const sawActiveRef = useRef<number | null>(null);
   const liveSubmitRef = useRef<number | null>(null);
+  // job, поднятый из localStorage (resume). localStorage чистится ТОЛЬКО после
+  // доставки результата (clearJob), поэтому наличие там id = «ещё не доставлен».
+  // Такой job на terminal надо доставить, даже если мы не застали его живым в
+  // этом монтировании (завершился, пока юзер был на другой вкладке).
+  const resumedRef = useRef<number | null>(null);
 
   const storeJobId = useCallback(
     (id: number | null) => {
@@ -104,6 +112,7 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
     setCancelling(false);
     storeJobId(null);
     sawActiveRef.current = null;
+    resumedRef.current = null;
   }, [storeJobId]);
 
   // Resume: при монтировании/логине подхватываем job_id из прошлой сессии.
@@ -120,6 +129,7 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
     if (stored) {
       const id = Number(stored);
       if (Number.isFinite(id) && id > 0) {
+        resumedRef.current = id;
         setJobId(id);
         setState({ kind: "tracking" });
       }
@@ -143,12 +153,16 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
     if (handledTerminalRef.current === id) return;
     handledTerminalRef.current = id;
 
-    const wasLive = liveSubmitRef.current === id || sawActiveRef.current === id;
+    const wasLive =
+      liveSubmitRef.current === id ||
+      sawActiveRef.current === id ||
+      resumedRef.current === id;
 
     if (job.status === "done") {
       if (wasLive && job.video_external_id && apiKey) {
-        // Подтянуть готовый вердикт и отдать в историю/дашборд.
-        getVideoDashboard(apiKey, job.video_external_id)
+        // Подтянуть готовый вердикт ИМЕННО этого режима (deep не подменится
+        // последним standard) и отдать в историю/дашборд.
+        getVideoDashboard(apiKey, job.video_external_id, job.mode ?? undefined)
           .then((dash) => {
             onClassified(mapDashboard(dash));
             setState({ kind: "ok", msg: `${t("classify.ok")}${job.verdict_id ?? "?"}` });
@@ -204,13 +218,69 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
     return () => { cancelled = true; clearInterval(handle); };
   }, [apiKey, status]);
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  // Peek: при смене URL/режима (вне активной задачи) спросить бэк, есть ли
+  // сохранённый снимок видео в этом режиме. Плашка сразу отражает, замерян ли
+  // выбранный режим, без повторной вставки ссылки и нажатия Запуск. 0 кредитов,
+  // без прогона. Дебаунс 450ms на ввод URL.
+  useEffect(() => {
+    if (status !== "authenticated" || !apiKey) return;
+    if (jobId != null) return; // активная задача — не вмешиваемся
+    const u = url.trim();
+    if (!u) {
+      setState((prev) =>
+        prev.kind === "cached" || prev.kind === "uncached" ? { kind: "idle" } : prev,
+      );
+      return;
+    }
+    let cancelled = false;
+    const handle = window.setTimeout(() => {
+      getCachedVerdict(apiKey, u, mode)
+        .then((r) => {
+          if (cancelled) return;
+          setState((prev) => {
+            if (prev.kind === "submitting" || prev.kind === "tracking") return prev;
+            return r.cached
+              ? { kind: "cached", snapshotAt: r.snapshot_at ?? null,
+                  mode: (r.mode ?? mode), verdictId: r.verdict_id }
+              : { kind: "uncached", mode };
+          });
+        })
+        .catch(() => { /* peek тихий — не мешаем UX */ });
+    }, 450);
+    return () => { cancelled = true; clearTimeout(handle); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, mode, apiKey, status, jobId]);
+
+  // Запоминаем последний URL — нужен для кнопки «свежий замер» (форма url чистит).
+  const lastUrlRef = useRef<string>("");
+
+  const runClassify = async (targetUrl: string, forceRefresh: boolean) => {
     if (!apiKey || status !== "authenticated") return;
-    if (!url.trim()) return;
+    const u = targetUrl.trim();
+    if (!u) return;
+    lastUrlRef.current = u;
     setState({ kind: "submitting" });
     try {
-      const resp = await classifyVideo(apiKey, url.trim(), mode);
+      const resp = await classifyVideo(apiKey, u, mode, forceRefresh);
+
+      // Отдан сохранённый снимок: не трекаем job, грузим вердикт сразу, показываем
+      // плашку с возрастом+режимом и кнопкой свежего замера. Кредит не списан.
+      if (resp.cached) {
+        handledTerminalRef.current = null;
+        if (resp.video_external_id) {
+          getVideoDashboard(apiKey, resp.video_external_id, resp.mode ?? undefined)
+            .then((dash) => onClassified(mapDashboard(dash)))
+            .catch(() => { /* плашку показываем в любом случае */ });
+        }
+        setState({
+          kind: "cached",
+          snapshotAt: resp.snapshot_at ?? null,
+          mode: resp.mode ?? mode,
+          verdictId: resp.verdict_id,
+        });
+        return;
+      }
+
       handledTerminalRef.current = null;
       sawActiveRef.current = resp.job_id;
       liveSubmitRef.current = resp.job_id;
@@ -219,10 +289,12 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
       setJobId(resp.job_id);
       storeJobId(resp.job_id);
       setState({ kind: "tracking" });
-      setUrl("");
     } catch (ex) {
       if (ex instanceof ApiError) {
         if (ex.status === 503) { setState({ kind: "disabled", msg: extractDetail(ex) }); return; }
+        if (ex.status === 403 && extractDetail(ex).includes("welcome_scout_only")) {
+          setState({ kind: "error", msg: t("classify.err.welcome_scout") }); return;
+        }
         if (ex.status === 401 || ex.status === 403) { setState({ kind: "error", msg: t("classify.err.401") }); return; }
         if (ex.status === 429) {
           const r = rejectionStatus(ex);
@@ -237,6 +309,19 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
       }
       setState({ kind: "error", msg: t("classify.err.network") });
     }
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void runClassify(url, false);
+  };
+
+  const onShowSnapshot = () => {
+    void runClassify(url || lastUrlRef.current, false);
+  };
+
+  const onRefreshSnapshot = () => {
+    void runClassify(url || lastUrlRef.current, true);
   };
 
   const onCancel = async () => {
@@ -378,6 +463,59 @@ export default function LiveClassifyPanel({ onClassified }: Props) {
       {state.kind === "ok" && (
         <div className="p-3 bg-emerald-950/40 border border-emerald-900/50 rounded text-[11px] font-mono text-emerald-300">
           {state.msg}
+        </div>
+      )}
+
+      {state.kind === "cached" && (
+        <div className="p-3 bg-sky-950/30 border border-sky-900/40 rounded text-[11px] font-mono text-sky-200 leading-relaxed space-y-2">
+          <div className="flex items-center gap-2 font-bold text-sky-300">
+            <Database className="h-3.5 w-3.5 shrink-0" />
+            <span className="uppercase tracking-wider">{t("classify.cached.title")}</span>
+            {state.verdictId != null && (
+              <span className="text-sky-400/60">· verdict #{state.verdictId}</span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-sky-300/80">
+            {state.snapshotAt && (
+              <span>{t("classify.cached.snapshot")} {state.snapshotAt.replace("T", " ").slice(0, 16)} UTC</span>
+            )}
+            {state.mode && (
+              <span>{t("classify.cached.mode")}: {t(`classify.mode.${state.mode}.name`)}</span>
+            )}
+          </div>
+          <p className="text-sky-200/60">{t("classify.cached.note")}</p>
+          <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+            <button
+              type="button"
+              onClick={onShowSnapshot}
+              disabled={isBusy || isDisabled503 || !(url || lastUrlRef.current)}
+              className="px-3 py-1.5 bg-sky-500/20 hover:bg-sky-500/30 text-sky-100 border border-sky-500/50 rounded font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+            >
+              <Database className="h-3 w-3" />
+              {t("classify.cached.show")}
+            </button>
+            <button
+              type="button"
+              onClick={onRefreshSnapshot}
+              disabled={isBusy || isDisabled503 || !(url || lastUrlRef.current)}
+              className="px-3 py-1.5 bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border border-sky-500/40 rounded font-mono text-[10px] uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+            >
+              <RefreshCw className="h-3 w-3" />
+              {t("classify.cached.refresh")}
+            </button>
+            <span className="text-sky-400/50 text-[10px]">{t("classify.cached.refresh_hint")}</span>
+          </div>
+        </div>
+      )}
+
+      {state.kind === "uncached" && (
+        <div className="p-3 bg-zinc-900/40 border border-zinc-800 rounded text-[11px] font-mono text-zinc-300 leading-relaxed space-y-1">
+          <div className="flex items-center gap-2 font-bold text-zinc-200">
+            <Target className="h-3.5 w-3.5 shrink-0 text-emerald-400/70" />
+            <span className="uppercase tracking-wider">{t("classify.uncached.title")}</span>
+            <span className="text-zinc-400">· {t(`classify.mode.${state.mode}.name`)}</span>
+          </div>
+          <p className="text-zinc-400">{t("classify.uncached.body")}</p>
         </div>
       )}
 

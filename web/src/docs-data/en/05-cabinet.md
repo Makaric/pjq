@@ -16,6 +16,20 @@ No subscriptions, no tiered plans — just prepaid PJQ tokens at a flat **$0.50 
 
 You are credited by the amount actually received: an overpayment becomes bonus tokens. If an analysis fails (the video is unavailable or comments are disabled), no token is spent.
 
+## Founding Backers
+
+PJQ is built in the open, and the project remembers its first people. Founding Backer status is attached automatically to accounts that put the platform to real use in the early days — no application needed.
+
+What the status gives you:
+
+* **+20% bonus tokens** — a backer's top-ups get 20% extra PJQ tokens on top.
+* **Early access** — first in line for new sources (Reddit, Telegram, News) and features as they land.
+* **A spot on the wall** — optionally show your name on the supporters wall: you choose the handle and link, and we never expose wallets.
+
+Your status and the wall opt-in toggle appear in the Cabinet once you've become a backer.
+
+Founding Backer is a product perk, not a security or equity. PJQ tokens are prepaid usage credits, not an investment instrument.
+
 ## API Keys
 
 To integrate PJQ into your own systems (dashboards, analytics pipelines), you can generate an **API Key** in the Cabinet. 

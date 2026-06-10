@@ -2,9 +2,9 @@
 
 PJQ is an analytics platform designed for the deep evaluation of audience quality and their reaction to video content. The service is built for creators, producers, journalists, and media researchers who need to find the useful signal in the noise of thousands of comments.
 
-Standard platform analytics (e.g., YouTube Analytics) show only quantitative metrics: views, likes, comment counts. Enterprise tools like Brandwatch offer sentiment analysis (positive/negative), which often breaks down when faced with sarcasm, local memes, and the specific context of a video.
+Quantitative metrics — views, likes, comment counts — measure how loud a video is. A positive/negative tone reading adds the general mood, but still leaves the main question open: does the audience actually agree with what the author said?
 
-PJQ fills the gap between them. The platform analyzes not just sentiment, but the **stance** of the commenter regarding the video's core thesis, filtering out spam, self-promotion, and meaningless noise.
+PJQ answers exactly that question. The platform analyzes the **stance** of each commenter regarding the video's core thesis, filtering out spam, self-promotion, and meaningless noise.
 
 ## How it works
 

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
-import { AnalysisResult } from "./types";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
+import { AnalysisResult, analysisKey } from "./types";
 import { SEED_HISTORY } from "./data";
 import { useI18n } from "./i18n";
 import { useAuth } from "./auth/AuthContext";
@@ -7,6 +7,7 @@ import {
   getFeatured,
   getGlobalStats,
   getMyVideos,
+  getSharedDashboard,
   getVideoDashboard,
 } from "./api/client";
 import {
@@ -19,20 +20,22 @@ import Header from "./components/Header";
 import Footer from "./components/Footer";
 import LandingView from "./components/LandingView";
 import AnalyzerView from "./components/AnalyzerView";
-import MatrixView from "./components/MatrixView";
-import RubricView from "./components/RubricView";
-import DocsView from "./components/DocsView";
-import LegalView from "./components/LegalView";
-import FlightLogView from "./components/FlightLogView";
-import ContactView from "./components/ContactView";
 import NotFoundView from "./components/NotFoundView";
-// Кабинет грузим лениво: он тянет платёжный @solana-стек (web3.js + spl-token +
-// wallet-adapter, ~корень бандла). На лендинг/анализ он не нужен — отдельный чанк
-// подгружается только при открытии вкладки Кабинета.
+// Тяжёлые вкладки грузим лениво, каждая — отдельный чанк по требованию:
+// Кабинет тянет платёжный @solana-стек (web3.js + spl-token + wallet-adapter),
+// Тренды — recharts, Документация/Legal — react-markdown + remark-gfm.
+// Лендинг и Сейсмограф (цель шар-ссылок /v/) остаются в основном чанке —
+// первый рендер без дозагрузки.
 const CabinetView = lazy(() => import("./components/CabinetView"));
+const MatrixView = lazy(() => import("./components/MatrixView"));
+const RubricView = lazy(() => import("./components/RubricView"));
+const DocsView = lazy(() => import("./components/DocsView"));
+const LegalView = lazy(() => import("./components/LegalView"));
+const FlightLogView = lazy(() => import("./components/FlightLogView"));
+const ContactView = lazy(() => import("./components/ContactView"));
 import ScrollToTop from "./components/ScrollToTop";
 import Seo from "./seo/Seo";
-import { tabFromPath, pathForTab, navigate, isKnownPath } from "./router";
+import { tabFromPath, pathForTab, navigate, isKnownPath, sharedVideoIdFromPath } from "./router";
 import { Terminal } from "lucide-react";
 
 export default function App() {
@@ -67,6 +70,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [featured, setFeatured] = useState<AnalysisResult[]>([]);
   const [globalStats, setGlobalStats] = useState<BackendGlobalStats | null>(null);
+  // Шар-ссылка /v/<id>: вердикт уже показан — бутстрап истории (который может
+  // дорезолвиться позже, когда featured доедет) не должен его затирать.
+  const sharedAppliedRef = useRef(false);
 
   // /stats — public, грузим всегда (для hero на лендинге)
   useEffect(() => {
@@ -99,10 +105,14 @@ export default function App() {
       setLoading(true);
       return;
     }
+    // Не затираем вердикт, открытый по шар-ссылке (history дополняем как обычно).
+    const setActiveUnlessShared = (item: AnalysisResult | null) => {
+      if (!sharedAppliedRef.current) setActiveAnalysis(item);
+    };
     if (authStatus === "anonymous" || !apiKey) {
       const guestHistory = featured.length > 0 ? featured : SEED_HISTORY;
       setHistory(guestHistory);
-      setActiveAnalysis(guestHistory[0] ?? null);
+      setActiveUnlessShared(guestHistory[0] ?? null);
       setLoading(false);
       return;
     }
@@ -114,24 +124,54 @@ export default function App() {
         if (rows.length === 0) {
           const guestHistory = featured.length > 0 ? featured : SEED_HISTORY;
           setHistory(guestHistory);
-          setActiveAnalysis(guestHistory[0] ?? null);
+          setActiveUnlessShared(guestHistory[0] ?? null);
         } else {
           const mapped = rows.map(mapVideoListRow);
           setHistory(mapped);
-          setActiveAnalysis(mapped[0] ?? null);
+          setActiveUnlessShared(mapped[0] ?? null);
         }
       })
       .catch(() => {
         if (cancelled) return;
         const guestHistory = featured.length > 0 ? featured : SEED_HISTORY;
         setHistory(guestHistory);
-        setActiveAnalysis(guestHistory[0] ?? null);
+        setActiveUnlessShared(guestHistory[0] ?? null);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
   }, [authStatus, apiKey, featured]);
+
+  // Шар-ссылка /v/<id>: грузим вердикт публичным эндпоинтом (работает и аноним,
+  // и залогиненный) и делаем активным. Вкладка уже analyzer — router маппит
+  // /v/* туда. ?mode= в ссылке тащит снимок конкретного режима.
+  useEffect(() => {
+    if (loading) return;
+    const sharedId = sharedVideoIdFromPath();
+    if (!sharedId || sharedAppliedRef.current) return;
+    let cancelled = false;
+    const rawMode = new URLSearchParams(window.location.search).get("mode");
+    const mode = rawMode === "scout" || rawMode === "standard" || rawMode === "deep"
+      ? rawMode : undefined;
+    getSharedDashboard(sharedId, mode)
+      .then((dash) => {
+        if (cancelled) return;
+        const mapped = mapDashboard(dash);
+        sharedAppliedRef.current = true;
+        const key = analysisKey(mapped);
+        setHistory((prev) => [mapped, ...prev.filter((h) => analysisKey(h) !== key)]);
+        setActiveAnalysis(mapped);
+        setTimeout(() => {
+          const el = document.getElementById("dashboard-verdict");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      })
+      .catch(() => {
+        // 404/429 — остаёмся на обычном анализаторе с дефолтной историей.
+      });
+    return () => { cancelled = true; };
+  }, [loading]);
 
   // Lazy-обогащение цитатами через /videos/{id}/dashboard (когда featured/list
   // приходят без exemplars или их там мало). Работает и для гостя без apiKey —
@@ -142,10 +182,13 @@ export default function App() {
       const hasQuotes = Object.values(item.quotes).some((arr) => arr.length > 0);
       if (hasQuotes) return;
       try {
-        const dash = await getVideoDashboard(apiKey, item.id);
+        // mode у item — чтобы догрузить цитаты ИМЕННО этого режима (deep-снимок
+        // не подменялся последним standard). featured/demo без режима → последний.
+        const dash = await getVideoDashboard(apiKey, item.id, item.mode);
         const enriched = mapDashboard(dash);
-        setActiveAnalysis((cur) => (cur?.id === item.id ? enriched : cur));
-        setHistory((prev) => prev.map((h) => (h.id === item.id ? enriched : h)));
+        const key = analysisKey(item);
+        setActiveAnalysis((cur) => (cur && analysisKey(cur) === key ? enriched : cur));
+        setHistory((prev) => prev.map((h) => (analysisKey(h) === key ? enriched : h)));
       } catch {
         // не нашли в API — оставляем item как есть
       }
@@ -165,7 +208,11 @@ export default function App() {
   };
 
   const handleAddAnalysis = (item: AnalysisResult) => {
-    setHistory((prev) => [item, ...prev]);
+    // Дедуп по (видео, режим): вердикт принадлежит паре видео×режим. Повторный
+    // показ снимка того же режима обновляет карточку и поднимает наверх (без
+    // дублей), а standard и deep одного видео сосуществуют как разные строки.
+    const key = analysisKey(item);
+    setHistory((prev) => [item, ...prev.filter((h) => analysisKey(h) !== key)]);
     setActiveAnalysis(item);
     setActiveTab("analyzer");
 
@@ -175,10 +222,11 @@ export default function App() {
     }, 100);
   };
 
-  const handleDeleteAnalysis = (id: string) => {
-    setHistory((prev) => prev.filter((h) => h.id !== id));
-    if (activeAnalysis?.id === id) {
-      setActiveAnalysis(history.find((h) => h.id !== id) || null);
+  const handleDeleteAnalysis = (key: string) => {
+    // key = analysisKey (видео×режим) — удаляем РОВНО ту запись, а не оба режима.
+    setHistory((prev) => prev.filter((h) => analysisKey(h) !== key));
+    if (activeAnalysis && analysisKey(activeAnalysis) === key) {
+      setActiveAnalysis(history.find((h) => analysisKey(h) !== key) || null);
     }
   };
 
@@ -193,6 +241,7 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         historyCount={history.length}
+        verdictsTotal={globalStats?.total_verdicts ?? null}
       />
 
       {loading ? (
@@ -208,7 +257,11 @@ export default function App() {
           {notFound ? (
             <NotFoundView onHome={() => setActiveTab("landing")} />
           ) : (
-          <>
+          <Suspense fallback={
+            <div className="flex-1 flex items-center justify-center py-24">
+              <Terminal className="h-8 w-8 text-emerald-400 animate-spin" />
+            </div>
+          }>
 
           {activeTab === "landing" && (
             <LandingView
@@ -234,13 +287,7 @@ export default function App() {
           )}
 
           {activeTab === "cabinet" && (
-            <Suspense fallback={
-              <div className="flex-1 flex items-center justify-center py-24">
-                <Terminal className="h-8 w-8 text-emerald-400 animate-spin" />
-              </div>
-            }>
-              <CabinetView />
-            </Suspense>
+            <CabinetView />
           )}
 
           {activeTab === "rubric" && (
@@ -263,7 +310,7 @@ export default function App() {
             <ContactView />
           )}
 
-          </>
+          </Suspense>
           )}
 
         </main>

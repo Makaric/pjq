@@ -17,8 +17,20 @@ const LEGAL_SLUGS = new Set(LEGAL_SECTIONS.map((s) => s.slug));
 
 // URL-слаг <-> внутреннее имя вкладки. Вью matrix живёт под URL /trends
 // (осмысленный слаг для SEO); внутреннее имя вкладки/компонента не меняем.
+// Шар-ссылка /v/<video_id> живёт во вкладке analyzer (deep-link на вердикт).
 const TAB_TO_SLUG: Record<string, string> = { landing: "", matrix: "trends" };
-const SLUG_TO_TAB: Record<string, string> = { "": "landing", trends: "matrix" };
+const SLUG_TO_TAB: Record<string, string> = { "": "landing", trends: "matrix", v: "analyzer" };
+
+// YouTube external_id: ровно 11 символов [A-Za-z0-9_-].
+const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+
+/** /v/<video_id> → video_id, иначе null. Режим замера — опц. ?mode= в query. */
+export function sharedVideoIdFromPath(): string | null {
+  const segs = window.location.pathname
+    .replace(/^\/+/, "").replace(/\/+$/, "").split("/").filter(Boolean);
+  if (segs.length === 2 && segs[0] === "v" && VIDEO_ID_RE.test(segs[1])) return segs[1];
+  return null;
+}
 
 export function pathForTab(tab: string): string {
   const slug = TAB_TO_SLUG[tab] ?? tab;
@@ -43,6 +55,8 @@ export function isKnownPath(): boolean {
   const segs = window.location.pathname
     .replace(/^\/+/, "").replace(/\/+$/, "").split("/").filter(Boolean);
   if (segs.length === 0) return true; // корень = landing
+  // /v/<video_id> — шар-ссылка на вердикт; валидна только с корректным id.
+  if (segs[0] === "v") return segs.length === 2 && VIDEO_ID_RE.test(segs[1]);
   const tab = SLUG_TO_TAB[segs[0]] ?? segs[0];
   if (!(TABS as readonly string[]).includes(tab)) return false;
   // docs/legal: голый раздел ок (нормализуется в дефолт), сабслаг — только валидный.

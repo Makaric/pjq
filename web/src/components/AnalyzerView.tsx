@@ -9,7 +9,7 @@ import {
   FlaskConical,
   AlertTriangle,
 } from "lucide-react";
-import { AnalysisResult, DomainCode } from "../types";
+import { AnalysisResult, DomainCode, analysisKey } from "../types";
 import { moodNetCI } from "../api/mappers";
 import { DOMAINS, COMMENT_PRESETS } from "../data";
 import { useI18n } from "../i18n";
@@ -164,8 +164,8 @@ export default function AnalyzerView({
     AGN:  { color: "bg-indigo-650",    hover: "hover:bg-indigo-500" },
   };
 
-  const selectedCompareRunA = history.find(h => h.id === compareIdA);
-  const selectedCompareRunB = history.find(h => h.id === compareIdB);
+  const selectedCompareRunA = history.find(h => analysisKey(h) === compareIdA);
+  const selectedCompareRunB = history.find(h => analysisKey(h) === compareIdB);
 
   return (
     <div className="space-y-10 py-6" id="analyzer-container">
@@ -304,12 +304,13 @@ export default function AnalyzerView({
 
             <div className="divide-y divide-zinc-900 max-h-[280px] overflow-y-auto pr-1 space-y-1">
               {history.map((item) => {
-                const isActive = activeAnalysis?.id === item.id;
+                const itemKey = analysisKey(item);
+                const isActive = !!activeAnalysis && analysisKey(activeAnalysis) === itemKey;
                 const isReal = item.id.startsWith("case-real");
                 const isPre = !item.id.startsWith("case-real") && !item.id.startsWith("case-sim");
                 return (
                   <div
-                    key={item.id}
+                    key={itemKey}
                     className={`p-3 rounded-lg text-xs flex items-center justify-between cursor-pointer group transition-all duration-150 ${
                       isActive
                         ? "bg-zinc-800/60 border border-zinc-700/60"
@@ -332,6 +333,11 @@ export default function AnalyzerView({
                             {t("analyzer.archive.pilot")}
                           </span>
                         )}
+                        {item.mode && (
+                          <span className="text-[8px] font-mono text-sky-300 uppercase tracking-widest bg-sky-500/10 border border-sky-500/20 px-1 py-[1px] rounded leading-none">
+                            {t(`classify.mode.${item.mode}.name`)}
+                          </span>
+                        )}
                       </div>
                       <h4 className="font-semibold text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
                         {item.title}
@@ -347,7 +353,7 @@ export default function AnalyzerView({
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            onDeleteAnalysis(item.id);
+                            onDeleteAnalysis(itemKey);
                           }}
                           className="text-zinc-600 hover:text-rose-400 p-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                         >
@@ -399,6 +405,9 @@ export default function AnalyzerView({
                 <span className="font-mono text-[10px] text-zinc-500 hidden sm:inline">{activeAnalysis.analyzedAt}</span>
                 <ShareMenu
                   align="right"
+                  url={/^[A-Za-z0-9_-]{11}$/.test(activeAnalysis.id)
+                    ? `${window.location.origin}/v/${activeAnalysis.id}${activeAnalysis.mode ? `?mode=${activeAnalysis.mode}` : ""}`
+                    : undefined}
                   text={`PJQ — «${activeAnalysis.title}»: ${t("share.mood")} ${activeAnalysis.moodNet >= 0 ? "+" : ""}${activeAnalysis.moodNet.toFixed(2)}, ${activeAnalysis.sampleSize} ${t("analyzer.verdict.sample.unit")}`}
                 />
               </div>
@@ -770,7 +779,9 @@ export default function AnalyzerView({
                       >
                         <option value="">{t("analyzer.compare.pick.a")}</option>
                         {history.map(h => (
-                          <option key={h.id} value={h.id}>{h.title.substring(0, 48)}...</option>
+                          <option key={analysisKey(h)} value={analysisKey(h)}>
+                            {h.title.substring(0, 44)}{h.mode ? ` · ${h.mode}` : ""}
+                          </option>
                         ))}
                       </select>
                     </div>
@@ -784,7 +795,9 @@ export default function AnalyzerView({
                       >
                         <option value="">{t("analyzer.compare.pick.b")}</option>
                         {history.map(h => (
-                          <option key={h.id} value={h.id}>{h.title.substring(0, 48)}...</option>
+                          <option key={analysisKey(h)} value={analysisKey(h)}>
+                            {h.title.substring(0, 44)}{h.mode ? ` · ${h.mode}` : ""}
+                          </option>
                         ))}
                       </select>
                     </div>

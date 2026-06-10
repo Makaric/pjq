@@ -11,6 +11,30 @@ export interface BackendUser {
   plan: string;
   credits: number;
   api_key_id: number;
+  // Founding Backers (Фаза 2)
+  is_backer: boolean;
+  backer_since: string | null;
+  early_access: boolean;
+  backer_show: boolean;
+  backer_display_name: string | null;
+  backer_link: string | null;
+}
+
+export interface BackendBackerEntry {
+  name: string;
+  link: string | null;
+  since: string;
+}
+
+export interface BackendBackers {
+  count: number;
+  shown: BackendBackerEntry[];
+}
+
+export interface BackerOptInBody {
+  show: boolean;
+  display_name: string | null;
+  link: string | null;
 }
 
 export interface BackendPlan {
@@ -79,6 +103,7 @@ export interface BackendVerdictBlock {
   mood_net?: number | null;
   support_pct?: number | null;
   controversy?: number | null;   // индекс поляризации 0..1 (2*min(sup,aga)/100)
+  mode?: string | null;          // режим замера снимка (scout/standard/deep)
   [k: string]: unknown;
 }
 
@@ -180,6 +205,9 @@ export interface BackendUsage {
   monthly_quota?: number | null;   // 0/null = custom (без месячного лимита)
   plan_price_usd?: number | null;
   distinct_videos?: number;
+  // API-как-продукт (10.06): дневная read-квота на ключ (rolling 24h).
+  reads_used_24h?: number;
+  reads_per_day?: number;
   [k: string]: unknown;
 }
 
@@ -227,8 +255,9 @@ export type ClassifyJobStatus = "queued" | "running" | "done" | "failed" | "canc
 export type ClassifyMode = "scout" | "standard" | "deep";
 
 export interface BackendClassifyJob {
-  job_id: number;
+  job_id: number | null;            // null = отдан сохранённый снимок (cached), без job
   status: ClassifyJobStatus;
+  cached?: boolean;                 // true = сохранённый вердикт (не прогоняли заново)
   mode?: ClassifyMode | null;       // режим замера, echo бэка
   position: number;                 // 1-based позиция в очереди (0 если не queued)
   progress_stage: string | null;    // extract | classify | parasite | save
@@ -236,6 +265,7 @@ export interface BackendClassifyJob {
   verdict_id: number | null;        // непустой при status='done'
   url: string;
   video_external_id: string | null;
+  snapshot_at?: string | null;      // время сохранённого снимка (только cached)
   created_at: string;
   started_at: string | null;
   finished_at: string | null;

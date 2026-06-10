@@ -19,6 +19,7 @@ import { useI18n } from "../i18n";
 import { getUsage } from "../api/client";
 import { BackendUsage } from "../api/types";
 import IntentsPanel from "./IntentsPanel";
+import BackerOptInPanel from "./BackerOptInPanel";
 // SolanaProvider тянет за собой @solana/wallet-adapter — оборачиваем им только
 // IntentsPanel (единственный потребитель wallet-контекста). Раньше провайдер
 // висел в корне (main.tsx) и весь @solana-стек грузился на лендинге; теперь он
@@ -153,6 +154,11 @@ export default function CabinetView() {
         document.body,
       )}
 
+      {/* Founding Backer opt-in (Фаза 2) — только для бэкеров */}
+      {user.is_backer && apiKey && (
+        <BackerOptInPanel apiKey={apiKey} user={user} onSaved={refresh} />
+      )}
+
       {/* Grid: Left payment & logs, Right API & MCP */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
@@ -192,6 +198,13 @@ export default function CabinetView() {
             ) : (
               <p className="text-[11px] font-mono text-zinc-500 italic">{t("cabinet.sub.unlimited")}</p>
             )}
+
+            {/* Read-квота (API как продукт): reads_per_day есть всегда — 100/5000/20000
+                в сутки на ключ. Показываем отдельным баром, не зависит от credit-лимитов. */}
+            {usage && (usage.reads_per_day ?? 0) > 0 ? (
+              <SubBar label={t("cabinet.sub.reads")} used={usage.reads_used_24h ?? 0}
+                      quota={usage.reads_per_day as number} hint={t("cabinet.sub.today")} />
+            ) : null}
           </div>
 
           {/* Usage stats */}
@@ -284,7 +297,7 @@ export default function CabinetView() {
                     : <Copy className="h-3 w-3" />}
                 </button>
                 <pre className="text-zinc-400 overflow-x-auto text-[9.5px]">
-{apiKey ? buildMcpConfig(apiKey) : t("cabinet.mcp.signin")}
+{apiKey ? buildMcpConfig(maskKey(apiKey)) : t("cabinet.mcp.signin")}
                 </pre>
               </div>
             </div>
@@ -347,16 +360,26 @@ function SubBar({ label, used, quota, hint }: SubBarProps) {
   );
 }
 
+// Видимый сниппет маскирует ключ (стримы/демо/скриншеры); кнопка copy кладёт
+// в буфер конфиг с ПОЛНЫМ ключом — маска только на экране.
+function maskKey(k: string): string {
+  return k.length > 12 ? `${k.slice(0, 8)}••••${k.slice(-4)}` : k;
+}
+
 function buildMcpConfig(apiKey: string): string {
+  // mcp-remote — стандартный stdio→HTTP мост (есть в npm, ставится npx'ом).
+  // Заголовок через env (Authorization:${PJQ_AUTH}) — документированный
+  // обход бага mcp-remote с пробелами в args на Windows.
   return `{
   "mcpServers": {
     "pjq": {
       "command": "npx",
-      "args": ["-y", "@pjq/mcp-client"],
-      "env": {
-        "PJQ_API_KEY": "${apiKey}",
-        "PJQ_API_BASE": "https://your-pjq-node/api/v1"
-      }
+      "args": [
+        "-y", "mcp-remote",
+        "https://pjq.life/mcp/",
+        "--header", "Authorization:\${PJQ_AUTH}"
+      ],
+      "env": { "PJQ_AUTH": "Bearer ${apiKey}" }
     }
   }
 }`;

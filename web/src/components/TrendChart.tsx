@@ -256,7 +256,7 @@ export default function TrendChart({
             return (
               <Area
                 key={cat}
-                type="linear"
+                type="monotone"
                 dataKey={cat}
                 stackId="pjq"
                 stroke={color}
@@ -275,7 +275,7 @@ export default function TrendChart({
           return (
             <Line
               key={cat}
-              type="linear"
+              type="monotone"
               dataKey={cat}
               stroke={color}
               strokeWidth={op.width}

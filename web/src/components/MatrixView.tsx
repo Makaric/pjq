@@ -21,6 +21,7 @@ import {
   X,
   Check,
   ChevronDown,
+  Flame,
 } from "lucide-react";
 import {
   Period,
@@ -114,11 +115,11 @@ const flagEmoji = (code: string): string =>
 
 const EMPTY_SERIES: Series = { categories: [], points: [], stacked: false };
 
-// Showcase-дефолты для ПЕРВОЙ загрузки / незалогиненного зрителя: неделя · прирост ·
-// линейная шкала — самый «живой» вид без ручной настройки. Для залогиненных эти
-// значения перетираются их сохранённым выбором (см. VIEW_PREFS_KEY).
+// Showcase-дефолты для ПЕРВОЙ загрузки / незалогиненного зрителя: день · прирост ·
+// линейная шкала — «живой» вид (часовой прирост за сутки, выбор VoidNomad). Для
+// залогиненных эти значения перетираются их сохранённым выбором (см. VIEW_PREFS_KEY).
 const VIEW_DEFAULTS = {
-  period: "week" as Period,
+  period: "day" as Period,
   valueMode: "growth" as "total" | "growth",
   logScale: false,
   metric: "views" as Metric,
@@ -149,9 +150,15 @@ const niceNum = (x: number): number => {
 
 // Backend TrendPoint → фронтовый TrendPoint (bucket_ts → ts для локализации оси).
 const mapBackendPoints = (
-  pts: { bucket: string; bucket_ts?: string; values: Record<string, number>; topVideos: TopVideo[] }[],
+  pts: {
+    bucket: string; bucket_ts?: string; values: Record<string, number>;
+    topVideos: TopVideo[]; risingVideos?: TopVideo[];
+  }[],
 ): TrendPoint[] =>
-  pts.map((p) => ({ bucket: p.bucket, ts: p.bucket_ts, values: p.values, topVideos: p.topVideos }));
+  pts.map((p) => ({
+    bucket: p.bucket, ts: p.bucket_ts, values: p.values,
+    topVideos: p.topVideos, risingVideos: p.risingVideos ?? [],
+  }));
 
 export default function MatrixView() {
   const { t, lang } = useI18n();
@@ -559,8 +566,12 @@ export default function MatrixView() {
       }
     }
     if (isFinite(mn) && mx > 0) {
+      // Пол = степень 10 снизу (тики лога — степени десятки). Потолок не до пустой
+      // 10^ceil-декады, а «приятное» 1/2/2.5/5×10^k чуть выше max → лог-линии
+      // заполняют высоту плотнее, без пустой полосы сверху.
       yLo = Math.pow(10, Math.floor(Math.log10(mn)));
-      yHi = Math.pow(10, Math.ceil(Math.log10(mx)));
+      yHi = niceNum(mx);
+      if (yHi <= yLo) yHi = yLo * 10; // вырожденный случай (mn≈mx на степени 10)
       yScale = "log";
     }
   }
@@ -1190,6 +1201,32 @@ export default function MatrixView() {
                   </div>
                 ))}
               </div>
+              {activeBucketPoint.risingVideos && activeBucketPoint.risingVideos.length > 0 && (
+                <div className="space-y-2 shrink-0 border-t border-zinc-900 pt-3">
+                  <div className="flex items-center gap-1.5">
+                    <Flame className="h-3.5 w-3.5 text-amber-400" />
+                    <span className="text-[9px] font-mono text-amber-300 uppercase tracking-widest font-bold">
+                      {t("trends.drill.rising")}
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {activeBucketPoint.risingVideos.map((video, idx) => (
+                      <div key={`rise-${idx}`} className="flex items-center gap-2 bg-amber-500/5 border border-amber-500/15 rounded-lg px-2.5 py-1.5">
+                        <span className="text-[9px] font-mono text-amber-400/70 shrink-0">{idx + 1}</span>
+                        <div className="flex-1 overflow-hidden">
+                          <p className="text-[10.5px] font-bold text-zinc-200 truncate" title={video.title}>{video.title}</p>
+                          <p className="text-[9px] font-mono text-zinc-500 truncate">{video.channel}</p>
+                        </div>
+                        <span className="shrink-0 flex items-center gap-1 text-[9px] font-mono text-amber-300 font-bold">
+                          <Flame className="h-2.5 w-2.5" />
+                          +{(video.deltaPerHour ?? 0).toLocaleString(lang === "ru" ? "ru-RU" : "en-US")}/{t("trends.drill.perhour")}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="p-3 bg-zinc-900/30 border border-zinc-900/50 rounded-lg text-[10px] text-zinc-400 leading-relaxed font-sans shrink-0 flex items-start gap-2">
                 <HelpCircle className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span>{t("trends.drill.hint")}</span>

@@ -43,6 +43,41 @@ const LEGAL_SLUG_TITLES: Record<string, string> = {
 const DEFAULT_DOC_SLUG = "overview";
 const DEFAULT_LEGAL_SLUG = "privacy";
 
+// FAQ для FAQPage rich-сниппета на лендинге (canonical "/"). Зеркалим EN из
+// i18n landing.faq.* — чтобы билд был самодостаточным (как DOC_SLUG_TITLES) и не
+// тянул весь i18n. Видимый FAQ юзеру рендерит клиент из тех же ключей; разойдётся
+// — поправим оба места. Держать в синхроне с src/i18n landing.faq.*.
+const LANDING_FAQ_EN: { q: string; a: string }[] = [
+  {
+    q: "How do I analyze a YouTube video's comments?",
+    a: "Paste the YouTube video URL into PJQ and start the analysis. PJQ samples the comments, classifies each one, and returns a verdict with the audience's net mood, a controversy score and example quotes.",
+  },
+  {
+    q: "Can PJQ detect bots, spam and fake hype?",
+    a: "Yes. PJQ separates substantive opinion from parasitic noise — bot farms, copy-paste spam and fan-hype are classified apart and excluded from the mood and support scores.",
+  },
+  {
+    q: "Is it free to try?",
+    a: "Yes — new accounts get a free first analysis. After that you top up with crypto and pay per analysis; the public Audience Trends dashboard is free to browse.",
+  },
+];
+
+/** FAQPage JSON-LD как <script>. `<` экранируем в <, чтобы строка не
+ *  закрыла тег раньше времени внутри HTML. */
+function faqJsonLd(): string {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: LANDING_FAQ_EN.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<script type="application/ld+json">${json}</script>`;
+}
+
 interface Route {
   /** Канонический путь страницы (со слешем спереди), напр. "/" или "/docs/faq". */
   canonical: string;
@@ -81,6 +116,10 @@ function patchHead(template: string, route: Route): string {
 
   if (route.noindex && !/name="robots"/.test(h)) {
     h = h.replace(/<\/head>/, `    <meta name="robots" content="noindex, nofollow" />\n  </head>`);
+  }
+  // FAQPage rich-сниппет — только на лендинге, статически в <head>.
+  if (route.canonical === "/") {
+    h = h.replace(/<\/head>/, `    ${faqJsonLd()}\n  </head>`);
   }
   return h;
 }

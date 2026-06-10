@@ -20,6 +20,8 @@ import {
   BackendRail,
   BackendUsage,
   BackendUser,
+  BackendBackers,
+  BackerOptInBody,
   BackendAuthorDescription,
   BackendVideoListRow,
   BackendVideoSummary,
@@ -80,6 +82,8 @@ export const signup = (handle: string) =>
 export const getFeatured = (limit = 3, maxAgeDays = 30) =>
   call<BackendFeaturedItem[]>("/featured", { query: { limit, max_age_days: maxAgeDays } });
 export const getGlobalStats = () => call<BackendGlobalStats>("/stats");
+// Founding Backers (Фаза 2) — публичная стена: счётчик + opt-in список.
+export const getBackers = () => call<BackendBackers>("/backers");
 
 // Дашборд «Тренды Аудитории» — наши данные по категориям YouTube во времени.
 // Форма идентична фронтовому generateTrendData (TrendSeries) + stacked/videos_counted.
@@ -88,12 +92,15 @@ export interface BackendTrendTopVideo {
   channel: string;
   views: number;
   thumbnail: string;
+  id?: string;
+  deltaPerHour?: number;   // Δviews/час — присылается только в risingVideos
 }
 export interface BackendTrendPoint {
   bucket: string;
   bucket_ts?: string;   // ISO начала бакета (UTC) — фронт форматит подпись по локали
   values: Record<string, number>;
   topVideos: BackendTrendTopVideo[];
+  risingVideos?: BackendTrendTopVideo[];   // «на подъёме» по Δviews/час
 }
 export interface BackendTrendSeries {
   period: string;
@@ -134,12 +141,21 @@ export const getRegionTrends = (
   });
 export const getVideoSummary = (externalId: string) =>
   call<BackendVideoSummary>(`/videos/${externalId}/summary`);
+// Шар-ссылка /v/<id>: публичный бандл вердикта (форма = /dashboard, но без auth).
+export const getSharedDashboard = (externalId: string, mode?: ClassifyMode) =>
+  call<BackendDashboard>(`/videos/${externalId}/share`, { query: { mode } });
 export const getVideoAuthorDescription = (externalId: string) =>
   call<BackendAuthorDescription>(`/videos/${externalId}/author-description`);
 
 // ---------- Authed ----------
 
 export const getMe = (apiKey: string) => call<BackendUser>("/me", { apiKey });
+// Founding Backer opt-in: настройка показа на публичной стене (только бэкерам).
+export const optInBacker = (apiKey: string, body: BackerOptInBody) =>
+  call<BackerOptInBody & { backer_show: boolean; backer_display_name: string | null }>(
+    "/backers/optin",
+    { apiKey, method: "POST", body },
+  );
 export const getMyVideos = (apiKey: string, limit = 100) =>
   call<BackendVideoListRow[]>("/me/videos", { apiKey, query: { limit } });
 export const getMyActiveClassifies = (apiKey: string) =>
@@ -148,18 +164,33 @@ export const getRails = (apiKey: string) =>
   call<BackendRail[]>("/rails", { apiKey });
 export const getMoodMatrix = (apiKey: string) =>
   call<BackendMatrixCell[]>("/mood/matrix", { apiKey });
-export const getVideoDashboard = (apiKey: string, externalId: string) =>
-  call<BackendDashboard>(`/videos/${externalId}/dashboard`, { apiKey });
+export const getVideoDashboard = (apiKey: string, externalId: string, mode?: ClassifyMode) =>
+  call<BackendDashboard>(`/videos/${externalId}/dashboard`, { apiKey, query: { mode } });
 export const getUsage = (apiKey: string, since?: string) =>
   call<BackendUsage>("/usage", { apiKey, query: { since } });
 
 // Ф9 — async: POST /classify ставит job в очередь и сразу возвращает {job_id,
-// status, position, ...}. UI дальше polls /classify/status/{id}.
-export const classifyVideo = (apiKey: string, url: string, mode: ClassifyMode = "standard") =>
-  call<BackendClassifyJob>("/classify", { apiKey, method: "POST", body: { url, mode } });
+// status, position, ...}. UI дальше polls /classify/status/{id}. Если по видео уже
+// есть снимок того же режима — бэк отдаёт его сразу (cached=true, status=done),
+// без job/charge. refresh=true форсит новый платный замер.
+export const classifyVideo = (
+  apiKey: string,
+  url: string,
+  mode: ClassifyMode = "standard",
+  refresh = false,
+) =>
+  call<BackendClassifyJob>("/classify", { apiKey, method: "POST", body: { url, mode, refresh } });
 
 export const getClassifyStatus = (apiKey: string, jobId: number) =>
   call<BackendClassifyJob>(`/classify/status/${jobId}`, { apiKey });
+
+// Peek: есть ли сохранённый снимок видео в этом режиме (0 кредитов, без прогона).
+// cached=true → BackendClassifyJob-подобный объект; иначе {cached:false}.
+export const getCachedVerdict = (apiKey: string, url: string, mode: ClassifyMode) =>
+  call<BackendClassifyJob>(
+    `/classify/cached?url=${encodeURIComponent(url)}&mode=${mode}`,
+    { apiKey },
+  );
 
 export const cancelClassifyJob = (apiKey: string, jobId: number) =>
   call<{ job_id: number; status: string }>(`/classify/${jobId}/cancel`, {

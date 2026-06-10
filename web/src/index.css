@@ -76,6 +76,15 @@ html[lang="hi"] body {
   --color-teal-400: #0f766e;
   --color-teal-500: #0f766e;
 
+  /* sky — акцент плашки «Сохранённый замер». Текстовые оттенки → тёмно-синий
+     (читабельно на креме), фон/бордер 900/950 → крем как у emerald/amber/rose. */
+  --color-sky-200: #075985;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0284c7;
+  --color-sky-500: #0284c7;
+  --color-sky-900: #e8d8a6;
+  --color-sky-950: #efe5c2;
+
   --color-purple-400: #7e22ce;
   --color-purple-700: #6b21a8;
   --color-blue-400:   #1d4ed8;

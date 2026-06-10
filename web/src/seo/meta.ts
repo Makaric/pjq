@@ -16,56 +16,56 @@ type SeoLangMap = { en: SeoEntry } & Partial<Record<Lang, SeoEntry>>;
 export const SEO_META: Record<string, SeoLangMap> = {
   landing: {
     en: {
-      title: "PJQ | Public Judgment Quotient — Media Reception Observability",
-      desc: "Analyze audience reception of public videos. PJQ classifies comments into 7 stances, measures Mood-Net, and detects parasitic spam automatically.",
+      title: "Analyze YouTube Comments — Audience Sentiment | PJQ",
+      desc: "PJQ reads the comments under any YouTube video and shows how the audience truly received it: sentiment, support vs disagreement, and bot & spam filtering. Public Judgment Quotient.",
       path: "/",
     },
     ru: {
-      title: "PJQ | Анализ общественного мнения и реакций на YouTube",
-      desc: "Платформа для измерения медиа-резонанса. PJQ анализирует комментарии, определяет уровень поддержки (Mood-Net) и отсеивает ботов и самопиар.",
+      title: "Анализ комментариев и реакции аудитории YouTube | PJQ",
+      desc: "PJQ читает комментарии под YouTube-видео и показывает, как аудитория реально приняла ролик: настроение, поддержка против несогласия, отсев ботов и спама.",
       path: "/",
     },
   },
   analyzer: {
     en: {
-      title: "Seismograph Analyzer | PJQ",
-      desc: "Input any public YouTube video URL and get an instant algorithmic verdict on audience stance and controversy.",
+      title: "YouTube Comment Sentiment Analyzer | PJQ",
+      desc: "Paste any public YouTube URL and get an instant read on audience sentiment — support vs disagreement, controversy, and the share of bots & spam.",
     },
     ru: {
-      title: "Сейсмограф реакций | PJQ",
-      desc: "Вставьте ссылку на YouTube-видео и получите алгоритмический вердикт о настроении аудитории и уровне резонанса.",
+      title: "Анализ настроения комментариев YouTube | PJQ",
+      desc: "Вставьте ссылку на YouTube-видео — мгновенный разбор настроения аудитории: поддержка против несогласия, спорность и доля ботов и спама.",
     },
   },
   matrix: {
     en: {
-      title: "Audience Trends | PJQ",
-      desc: "Explore how audience interest in YouTube categories shifts over time — number of analyses, average mood and polarization across categories.",
+      title: "YouTube Audience Trends & Sentiment | PJQ",
+      desc: "Track how audience sentiment and polarization shift across YouTube categories over time — a live dashboard of how the public receives content.",
       path: "/trends",
     },
     ru: {
-      title: "Тренды Аудитории | PJQ",
-      desc: "Как меняется интерес аудитории к категориям YouTube во времени — число анализов, среднее настроение и поляризация по категориям.",
+      title: "Тренды аудитории и настроений YouTube | PJQ",
+      desc: "Как меняются настроение и поляризация аудитории по категориям YouTube во времени — живой дашборд того, как публика принимает контент.",
       path: "/trends",
     },
   },
   rubric: {
     en: {
-      title: "Stance Classification Rubric | PJQ",
-      desc: "Official documentation of the 7-category stance rubric used by PJQ: SUP, AGA, NEU, OFF, THIN, SUS, and AGN.",
+      title: "How We Classify YouTube Comments — 7 Stances | PJQ",
+      desc: "How PJQ sorts every YouTube comment into 7 stances — support, disagreement, neutral, off-topic, spam and bots — to measure real audience opinion.",
     },
     ru: {
-      title: "Рубрика классификации | PJQ",
-      desc: "Официальная документация 7 категорий, по которым PJQ анализирует реакции: Поддержка, Против, Нейтрально, Оффтоп, Спам и другие.",
+      title: "Как мы классифицируем комментарии — 7 позиций | PJQ",
+      desc: "Как PJQ относит каждый YouTube-комментарий к одной из 7 позиций — поддержка, против, нейтрально, оффтоп, спам и боты — чтобы измерить реальное мнение.",
     },
   },
   docs: {
     en: {
-      title: "User Guide | PJQ",
-      desc: "Practical guide to PJQ: how to launch analysis, read the verdict, understand the 7 stance categories, and use the API/MCP. Privacy-by-default.",
+      title: "User Guide — How to Analyze YouTube Comments | PJQ",
+      desc: "How to analyze YouTube audience reception with PJQ: launch an analysis, read the verdict, understand the 7 stance categories, and use the API/MCP.",
     },
     ru: {
-      title: "Руководство пользователя | PJQ",
-      desc: "Практическое руководство по PJQ: запуск анализа, чтение вердикта, 7 категорий позиций, использование API/MCP. Приватность по умолчанию.",
+      title: "Руководство — как анализировать комментарии | PJQ",
+      desc: "Как анализировать реакцию аудитории YouTube в PJQ: запуск анализа, чтение вердикта, 7 категорий позиций, использование API/MCP.",
     },
   },
   legal: {

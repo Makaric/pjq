@@ -12,5 +12,5 @@ The video showcase on the main page is generated strictly algorithmically based 
 ### How does this differ from YouTube Analytics?
 Built-in analytics show engagement metrics: how many people clicked, how many left a comment. PJQ shows the **quality** of that engagement: how many are discussing the topic (NEU), who came to support it (SUP), and how many are just spamming with fake links (SUS).
 
-### How does this differ from Brandwatch and other Enterprise solutions?
-Enterprise solutions are often overpriced and bloated with features, require lengthy setups, and scrape raw data to form massive databases. PJQ is a focused, fast, low-overhead tool that operates on a "URL in → Verdict out" principle, with maximum respect for privacy.
+### How does this differ from classic sentiment analysis?
+Classic sentiment analysis sorts comments by tone: positive, negative, neutral. PJQ measures stance toward the author's thesis: substantive agreement and disagreement are separated from fan praise, spam and self-promotion, so the scores reflect opinion rather than noise. And the workflow stays simple — "URL in → Verdict out", with maximum respect for privacy.

@@ -13,6 +13,7 @@ import {
   BackendMatrixCell,
   BackendVerdictBlock,
   BackendVideoListRow,
+  ClassifyMode,
 } from "./types";
 import { GridCell } from "../data";
 
@@ -162,7 +163,13 @@ export function mapDashboard(d: BackendDashboard): AnalysisResult {
     categories: verdict ? buildCategories(verdict, sampleSize) : buildCategories({}, 0),
     quotes: quotesFromExemplars(d.exemplars ?? []),
     analyzedAt: formatTimestamp(verdict?.snapshot_at ?? d.history?.latest_at ?? null),
+    mode: normalizeMode(verdict?.mode),
   };
+}
+
+// Режим снимка из бэка → ClassifyMode | undefined (мусор/legacy = undefined).
+function normalizeMode(raw: unknown): ClassifyMode | undefined {
+  return raw === "scout" || raw === "standard" || raw === "deep" ? raw : undefined;
 }
 
 export function mapMatrixCells(cells: BackendMatrixCell[]): GridCell[] {

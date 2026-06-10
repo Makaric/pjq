@@ -81,8 +81,7 @@ export default function LandingView({
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             {/* sm:w-72 (288px) обеим — gap-center совпадает с центром zazor'а
                 stat-карточек ниже. Без фиксированной ширины разные тексты
-                ("Start the seismograph" vs "How we differ from competitors")
-                давали 214 vs 247px и смещали центр gap'а на ~17px влево. */}
+                кнопок давали разную ширину и смещали центр gap'а на ~17px. */}
             <button
               id="hero-start-analyzer-btn"
               onClick={onStart}
@@ -141,9 +140,7 @@ export default function LandingView({
               <table className="w-full text-left font-sans text-xs sm:text-sm text-zinc-400 border-collapse">
                 <thead className="bg-zinc-900/50 border-b border-zinc-850 text-[10px] font-mono text-zinc-500 tracking-wider">
                   <tr>
-                    <th className="p-3.5">{t("landing.problem.table.col.criterion")}</th>
-                    <th className="p-3.5 text-zinc-400">{t("landing.problem.table.col.platforms")}</th>
-                    <th className="p-3.5 text-zinc-400">{t("landing.problem.table.col.sentiment")}</th>
+                    <th className="p-3.5 w-2/5">{t("landing.problem.table.col.criterion")}</th>
                     <th className="p-3.5 text-emerald-400 font-bold bg-emerald-950/10">{t("landing.problem.table.col.pjq")}</th>
                   </tr>
                 </thead>
@@ -151,8 +148,6 @@ export default function LandingView({
                   {tableRows.map((row) => (
                     <tr key={row}>
                       <td className="p-3.5 font-semibold text-zinc-300">{t(`landing.problem.table.${row}.q`)}</td>
-                      <td className="p-3.5 text-red-500/80">{t(`landing.problem.table.${row}.a`)}</td>
-                      <td className="p-3.5 text-red-500/80">{t(`landing.problem.table.${row}.b`)}</td>
                       <td className="p-3.5 bg-emerald-950/10 text-emerald-300 font-semibold">{t(`landing.problem.table.${row}.c`)}</td>
                     </tr>
                   ))}
@@ -297,12 +292,33 @@ export default function LandingView({
         )}
       </section>
 
-      {/* 5. Seismograph conceptual footer quote */}
+      {/* Founding Backers убраны с лендинга (выглядело попрошайнически) — суть
+          перенесена в доки Кабинета (docs-data/.../05-cabinet.md). Механика
+          (opt-in в Кабинете + бэкенд) остаётся. FoundingBackers.tsx сохранён. */}
+
+      {/* 6. Seismograph conceptual footer quote */}
       <section className="border-t border-zinc-900 pt-10 text-center max-w-2xl mx-auto px-4 space-y-4">
         <Activity className="h-8 w-8 text-emerald-500 mx-auto animate-pulse" />
         <p className="text-xs sm:text-sm font-mono text-zinc-500 italic leading-relaxed">
           {t("landing.outro")}
         </p>
+      </section>
+
+      {/* 7. SEO: «Что такое PJQ» + FAQ — видимый поисковый текст (анализ
+          комментариев YouTube / настроение аудитории) + FAQPage rich snippet. */}
+      <section className="max-w-3xl mx-auto px-4 pt-12 border-t border-zinc-900 space-y-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-zinc-100">{t("landing.faq.heading")}</h2>
+        <p className="text-sm text-zinc-400 leading-relaxed">{t("landing.faq.intro")}</p>
+        <div className="space-y-5">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="space-y-1.5">
+              <h3 className="text-sm font-semibold text-zinc-200">{t(`landing.faq.q${i}`)}</h3>
+              <p className="text-sm text-zinc-400 leading-relaxed">{t(`landing.faq.a${i}`)}</p>
+            </div>
+          ))}
+        </div>
+        {/* FAQPage JSON-LD инжектится СТАТИЧЕСКИ в <head> лендинга билд-плагином
+            (vite-prerender.ts) — надёжнее для rich-сниппета, чем клиентский body. */}
       </section>
     </div>
   );

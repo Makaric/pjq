@@ -155,34 +155,32 @@ export const FLIGHT_ITEMS: FlightItem[] = [
       hi: "एक असली संपर्क चैनल और यही पृष्ठ — हम कहाँ हैं और कहाँ जा रहे हैं, खुले तौर पर।",
     },
   },
+  {
+    id: "community", stage: "shipped", icon: Users,
+    title: { en: "Community kickoff", ru: "Запуск сообщества", es: "Lanzamiento de la comunidad", pt: "Lançamento da comunidade", hi: "समुदाय की शुरुआत" },
+    desc: {
+      en: "A live Telegram channel and bot — early users gather, feedback flows, daily verdict & trend digests post themselves.",
+      ru: "Живой Telegram-канал и бот — собираются ранние пользователи, копится обратная связь, ежедневные дайджесты вердиктов и трендов постятся сами.",
+      es: "Un canal y bot de Telegram en vivo — se reúnen los primeros usuarios, fluye el feedback, los resúmenes diarios de veredictos y tendencias se publican solos.",
+      pt: "Um canal e bot do Telegram ao vivo — reúnem-se os primeiros usuários, o feedback flui, os resumos diários de veredictos e tendências se publicam sozinhos.",
+      hi: "एक लाइव Telegram चैनल और बॉट — शुरुआती उपयोगकर्ता जुटते हैं, फीडबैक आता है, फैसलों और रुझानों के दैनिक सारांश खुद पोस्ट होते हैं।",
+    },
+  },
+  {
+    id: "founding-backers", stage: "shipped", icon: Wallet,
+    title: { en: "Founding Backers program", ru: "Программа Founding Backers", es: "Programa Founding Backers", pt: "Programa Founding Backers", hi: "Founding Backers कार्यक्रम" },
+    desc: {
+      en: "Early supporters get bonus credits and early access to new features — a thank-you to those who believed first. Product perks, not a financial instrument.",
+      ru: "Ранние сторонники получают бонус-кредиты и ранний доступ к новым фичам — спасибо тем, кто поверил первым. Продуктовые плюшки, не финансовый инструмент.",
+      es: "Los primeros seguidores reciben créditos extra y acceso anticipado a nuevas funciones — un gracias a quienes creyeron primero. Ventajas de producto, no un instrumento financiero.",
+      pt: "Os primeiros apoiadores recebem créditos bônus e acesso antecipado a novos recursos — um obrigado a quem acreditou primeiro. Vantagens de produto, não um instrumento financeiro.",
+      hi: "शुरुआती समर्थकों को बोनस क्रेडिट और नई सुविधाओं तक जल्दी पहुँच मिलती है — उन्हें धन्यवाद जिन्होंने पहले भरोसा किया। उत्पाद लाभ, कोई वित्तीय साधन नहीं।",
+    },
+  },
 
   // ─────────────── В ПОЛЁТЕ (inflight) ───────────────
   {
-    id: "founding-backers", stage: "inflight", icon: Wallet, phase: "Ф2",
-    title: { en: "Founding Backers program", ru: "Программа Founding Backers", es: "Programa Founding Backers", pt: "Programa Founding Backers", hi: "Founding Backers कार्यक्रम" },
-    desc: {
-      en: "Early supporters who load from $50 get bonus credits and early access to new features — a thank-you to those who believed first. Product perks, not a financial instrument.",
-      ru: "Ранние сторонники, пополнившие от $50, получают бонус-кредиты и ранний доступ к новым фичам — спасибо тем, кто поверил первым. Продуктовые плюшки, не финансовый инструмент.",
-      es: "Los primeros que recarguen desde $50 reciben créditos extra y acceso anticipado a nuevas funciones — un gracias a quienes creyeron primero. Ventajas de producto, no un instrumento financiero.",
-      pt: "Os primeiros que recarregarem a partir de $50 recebem créditos bônus e acesso antecipado a novos recursos — um obrigado a quem acreditou primeiro. Vantagens de produto, não um instrumento financeiro.",
-      hi: "$50 से शुरू करने वाले शुरुआती समर्थकों को बोनस क्रेडिट और नई सुविधाओं तक जल्दी पहुँच मिलती है — उन्हें धन्यवाद जिन्होंने पहले भरोसा किया। उत्पाद लाभ, कोई वित्तीय साधन नहीं।",
-    },
-  },
-  {
-    id: "community", stage: "inflight", icon: Users, phase: "Ф2",
-    title: { en: "Community kickoff", ru: "Запуск сообщества", es: "Lanzamiento de la comunidad", pt: "Lançamento da comunidade", hi: "समुदाय की शुरुआत" },
-    desc: {
-      en: "A place to gather early users, gather feedback and shape direction together — community-first.",
-      ru: "Место, где собираются ранние пользователи, копится обратная связь и направление выбирается вместе — сообщество в основе.",
-      es: "Un lugar para reunir a los primeros usuarios, recoger feedback y decidir el rumbo juntos — la comunidad primero.",
-      pt: "Um lugar para reunir os primeiros usuários, coletar feedback e definir o rumo juntos — a comunidade em primeiro lugar.",
-      hi: "शुरुआती उपयोगकर्ताओं को इकट्ठा करने, प्रतिक्रिया जुटाने और मिलकर दिशा तय करने की जगह — समुदाय सबसे पहले।",
-    },
-  },
-
-  // ─────────────── НА РАДАРЕ (radar) ───────────────
-  {
-    id: "api-product", stage: "radar", icon: Plug2, phase: "Ф3",
+    id: "api-product", stage: "inflight", icon: Plug2, phase: "Ф3",
     title: { en: "API as a product", ru: "API как продукт", es: "API como producto", pt: "API como produto", hi: "उत्पाद के रूप में API" },
     desc: {
       en: "Self-serve keys, plans, public docs and clear rate limits — turning the live API into a real developer offering.",
@@ -193,7 +191,7 @@ export const FLIGHT_ITEMS: FlightItem[] = [
     },
   },
   {
-    id: "mcp-product", stage: "radar", icon: Workflow, phase: "Ф3",
+    id: "mcp-product", stage: "inflight", icon: Workflow, phase: "Ф3",
     title: { en: "MCP for AI clients", ru: "MCP для AI-клиентов", es: "MCP para clientes de IA", pt: "MCP para clientes de IA", hi: "AI क्लाइंट के लिए MCP" },
     desc: {
       en: "Polish and publish the MCP server so assistants can pull PJQ verdicts natively.",
@@ -203,6 +201,8 @@ export const FLIGHT_ITEMS: FlightItem[] = [
       hi: "MCP सर्वर को निखारना और प्रकाशित करना ताकि असिस्टेंट PJQ के फैसले मूल रूप से ले सकें।",
     },
   },
+
+  // ─────────────── НА РАДАРЕ (radar) ───────────────
   {
     id: "reddit", stage: "radar", icon: MessagesSquare, phase: "Ф4",
     title: { en: "Reddit as a source", ru: "Reddit как источник", es: "Reddit como fuente", pt: "Reddit como fonte", hi: "स्रोत के रूप में Reddit" },
