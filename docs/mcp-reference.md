@@ -4,17 +4,21 @@ PJQ speaks the [Model Context Protocol](https://modelcontextprotocol.io), so an
 AI agent (Claude Desktop, or any MCP-capable client) can request analyses and
 read verdicts directly inside a conversation.
 
-**Endpoint:** `https://pjq.life/mcp/` (HTTP / SSE)
+**Availability:** The hosted PJQ service is offline while it is being reworked.
+The endpoint below is not available for live connections right now.
 
-The MCP transport sits on the same core as the [REST API](api-reference.md).
-Read tools cost no credits; running a fresh analysis costs one credit, same as
-the API.
+**Endpoint:** `https://pjq.life/mcp/` (Streamable HTTP, as declared in
+[`server.json`](../server.json))
 
-## Connecting
+The MCP transport shares the [REST API](api-reference.md) credit model:
+read-only tools cost no credits; a fresh analysis costs one credit.
 
-Point your MCP client at the endpoint above and run the standard `initialize`
-handshake; the server then advertises the tools below. Read-only tools are open;
-a classify run requires an authenticated key.
+## Connecting after the service returns
+
+Configure a Streamable HTTP MCP client with the endpoint above. The manifest
+requires the `Authorization: Bearer <your_api_key>` header. Obtain your key
+from the PJQ Cabinet once it is available again. The client starts with the
+standard MCP `initialize` handshake.
 
 ## Tools
 
@@ -81,7 +85,7 @@ Run the full pipeline on a URL → a fresh verdict. **Costs 1 credit.**
 
 This is a heavy, long-running operation. On the public server, synchronous
 classify over MCP may be disabled for capacity reasons (a job-queue worker is
-the supported path for fresh runs); read tools remain available regardless.
+the supported path for fresh runs).
 
 ## Privacy
 
