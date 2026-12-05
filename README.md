@@ -4,7 +4,7 @@
 > received** a piece of media — separating genuine opinion from fan noise, bots,
 > and self-promoters.
 
-**Live:** [pjq.life](https://pjq.life) · **License:** Apache-2.0
+**Status:** In development; hosted service offline · **Project URL:** `pjq.life` · **License:** Apache-2.0
 
 ---
 
@@ -60,7 +60,7 @@ inflate support percentages. See [`spec/RUBRIC.md`](spec/RUBRIC.md).
 ## Running the web client
 
 The client is a standard Vite SPA. By default it talks to the hosted backend at
-`pjq.life` (same-origin in production).
+`pjq.life` (same-origin in production). That backend is currently offline.
 
 ```bash
 cd web
@@ -72,7 +72,9 @@ npm run build    # production build (with build-time SEO prerender) -> dist/
 To point the client at a different backend, copy `web/.env.example` and set
 `VITE_API_BASE`.
 
-## Integrating
+## Integrating after the service returns
+
+The hosted REST API, MCP endpoint, and Cabinet are not available right now.
 
 - **REST API** — get an API key from the **Cabinet** on [pjq.life](https://pjq.life),
   then see [`docs/api-reference.md`](docs/api-reference.md). Read-only tools cost
@@ -86,9 +88,9 @@ policy.
 
 ## Status
 
-PJQ is live and in active development. The roadmap is public at
-[pjq.life/flightlog](https://pjq.life/flightlog). This repository tracks the
-client and the spec; engine changes ship to the hosted service.
+PJQ is in development. The site is offline while the service is being reworked.
+The public roadmap at `pjq.life/flightlog` is also unavailable for now.
+This repository tracks the open web client and specification.
 
 ## License
 
